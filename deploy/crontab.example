@@ -1,0 +1,6 @@
+# Farm Management System - scheduled jobs (edit paths/users, then:  crontab -e  as the service user)
+# m h dom mon dow  command
+30 1 * * *   cd /opt/fms && MYSQL_OPTS="--defaults-extra-file=/opt/fms/.backup.cnf" BACKUP_DIR=/var/backups/fms ./scripts/backup_db.sh >> /var/log/fms/backup.log 2>&1
+30 2 * * *   cd /opt/fms && ./venv/bin/flask --app run purge-expired-tokens >> /var/log/fms/jobs.log 2>&1
+0  6 * * *   cd /opt/fms && ./venv/bin/flask --app run generate-alerts >> /var/log/fms/jobs.log 2>&1
+0  */6 * * * cd /opt/fms && ./venv/bin/flask --app run refresh-weather >> /var/log/fms/jobs.log 2>&1

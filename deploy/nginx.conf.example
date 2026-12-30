@@ -1,0 +1,26 @@
+# /etc/nginx/conf.d/fms.conf   (example - obtain a certificate with certbot, then adjust server_name and paths)
+server {
+    listen 80;
+    server_name api.example.co.ke;
+    return 301 https://$host$request_uri;
+}
+server {
+    listen 443 ssl http2;
+    server_name api.example.co.ke;
+    ssl_certificate     /etc/letsencrypt/live/api.example.co.ke/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.example.co.ke/privkey.pem;
+
+    client_max_body_size 6m;                      # uploads are limited to MAX_UPLOAD_MB (5) in the app as well
+    add_header X-Content-Type-Options nosniff always;
+
+    location /api/ {
+        proxy_pass         http://127.0.0.1:8000;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_read_timeout 90s;                   # PDF/Excel exports can take a few seconds
+    }
+    # Uploaded files are NOT served directly: they are downloaded through GET /api/v1/files/{id}, which checks farm access.
+}
+# Set TRUST_PROXY=true in .env when running behind nginx so rate limiting and audit logs see the real client address.

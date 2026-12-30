@@ -1,0 +1,20 @@
+# /etc/systemd/system/fms.service   (example - adjust paths and user)
+[Unit]
+Description=Farm Management System API
+After=network.target mysql.service
+
+[Service]
+User=fms
+Group=fms
+WorkingDirectory=/opt/fms
+EnvironmentFile=/opt/fms/.env
+ExecStart=/opt/fms/venv/bin/gunicorn -c gunicorn.conf.py run:app
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/fms/uploads
+
+[Install]
+WantedBy=multi-user.target
